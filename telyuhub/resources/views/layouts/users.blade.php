@@ -9,9 +9,9 @@
     <title>@yield('title', 'TelyuHub')</title>
 </head>
 
-<body class="bg-gray-100 min-h-screen flex flex-col px-10">
+<body class="bg-gray-100 min-h-screen flex flex-col relative">
 
-    <nav class="sticky top-5 rounded-4xl bg-white shadow-md py-2 px-6 z-1 flex justify-between items-center">
+    <nav class="absolute top-5 rounded-4xl bg-white shadow-md py-2 px-6 mx-10 z-10 flex justify-between self-center items-center w-[95%]">
         <a href="{{ route('users.main') }}"><img src="{{ asset('images/logo.png') }}" class="h-8" alt="Logo"></a>
 
         <div class="relative">
@@ -52,7 +52,7 @@
                     x-transition
                     class="absolute right-10 top-20 text-sm bg-white rounded-xl shadow-lg py-3 w-48"
                 >
-                    <a href=""
+                    <a href="{{ route('profile.index') }}"
                     class="block px-4 py-2 hover:bg-gray-100">
                         Account Management
                     </a>
@@ -75,7 +75,7 @@
 
     </nav>
 
-    <main class="flex-1 p-6">
+    <main>
         @yield('users-content')
     </main>
 </body>
