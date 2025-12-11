@@ -25,7 +25,9 @@ class AuthController extends Controller
 
         Auth::login($user);
 
-        return redirect()->route('users.main');
+        return $user->is_admin
+            ? redirect()->route('admin.dashboard')
+            : redirect()->route('users.main');
     }
 
     public function login(Request $request)
@@ -37,7 +39,12 @@ class AuthController extends Controller
 
         if (Auth::attempt($credentials)) {
             $request->session()->regenerate();
-            return redirect()->route('users.main');
+
+            $user = Auth::user();
+
+            return $user->is_admin
+                ? redirect()->route('admin.dashboard')
+                : redirect()->route('users.main');
         }
 
         return back()->withErrors([

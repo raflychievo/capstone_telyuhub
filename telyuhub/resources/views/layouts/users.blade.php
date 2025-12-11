@@ -23,6 +23,7 @@
             <a class="hover:underline transition" href="">Event</a>
             <a class="hover:underline transition" href="">Bookmark</a>
             <a class="hover:underline transition" href="">Registration</a>
+            <a class="hover:underline transition" href="{{ route('users.events.index') }}">Request</a>
         </div>
 
         <div class="flex items-center gap-4" x-data="{ open: false }">
