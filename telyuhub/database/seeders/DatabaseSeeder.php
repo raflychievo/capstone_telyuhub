@@ -16,7 +16,6 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // Create normal test user
         User::factory()->create([
             'name' => 'Test User',
             'email' => 'test@example.com',

@@ -10,7 +10,7 @@ return new class extends Migration
     {
         Schema::create('request_events', function (Blueprint $table) {
             $table->id();
-            
+
             $table->foreignId('user_id')
                 ->constrained('users')
                 ->cascadeOnDelete()
@@ -21,6 +21,10 @@ return new class extends Migration
             $table->string('location');
             $table->time('event_time');
             $table->text('description')->nullable();
+
+            $table->string('organizer_name');
+            $table->string('organizer_contact_number');
+            $table->boolean('is_onsite')->default(true);
 
             $table->enum('status', ['pending', 'approved', 'rejected'])
                   ->default('pending');

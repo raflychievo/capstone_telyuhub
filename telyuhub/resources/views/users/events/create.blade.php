@@ -46,7 +46,7 @@
             <div>
                 <label class="block font-semibold mb-1">Event Type</label>
                 <input type="text" name="event_type" class="w-full border rounded px-3 py-2"
-                       placeholder="e.g. Workshop / Webinar / Lomba"
+                       placeholder="e.g. Workshop / Webinar / Competition"
                        value="{{ old('event_type') }}" required>
             </div>
 
@@ -54,7 +54,7 @@
             <div>
                 <label class="block font-semibold mb-1">Location</label>
                 <input type="text" name="location" class="w-full border rounded px-3 py-2"
-                       placeholder="e.g. Aula Kampus / Online"
+                       placeholder="e.g. Campus Hall / Online"
                        value="{{ old('location') }}" required>
             </div>
 
@@ -64,6 +64,31 @@
                 <input type="datetime-local" name="event_time" class="w-full border rounded px-3 py-2"
                        value="{{ old('event_time') }}" required>
             </div>
+
+            {{-- Organizer Name --}}
+            <div>
+                <label class="block font-semibold mb-1">Organizer Name</label>
+                <input type="text" name="organizer_name" class="w-full border rounded px-3 py-2"
+                       placeholder="e.g. John Doe"
+                       value="{{ old('organizer_name') }}">
+            </div>
+
+            {{-- Organizer Contact Number --}}
+            <div>
+                <label class="block font-semibold mb-1">Organizer Contact Number</label>
+                <input type="text" name="organizer_contact_number" class="w-full border rounded px-3 py-2"
+                       placeholder="e.g. 081234567890"
+                       value="{{ old('organizer_contact_number') }}">
+            </div>
+
+            <div>
+                <label class="block font-semibold mb-1">Is the event onsite?</label>
+                <select name="is_onsite" class="w-full border rounded px-3 py-2" required>
+                    <option value="1" {{ old('is_onsite') == 1 ? 'selected' : '' }}>Onsite</option>
+                    <option value="0" {{ old('is_onsite') == 0 ? 'selected' : '' }}>Online</option>
+                </select>
+            </div>
+
 
             {{-- Description --}}
             <div>

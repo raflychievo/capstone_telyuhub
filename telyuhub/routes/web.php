@@ -59,7 +59,7 @@ Route::middleware(['auth', 'admin'])->group(function () {
     // ADMIN — MANAGE EVENT REQUESTS
     // ==========================
     Route::get('/admin/event-requests', [RequestEventController::class, 'indexAdmin'])
-        ->name('admin.requests.index');
+        ->name('admin.requests');
 
     Route::post('/admin/event-requests/{id}/approve', [RequestEventController::class, 'approve'])
         ->name('admin.requests.approve');

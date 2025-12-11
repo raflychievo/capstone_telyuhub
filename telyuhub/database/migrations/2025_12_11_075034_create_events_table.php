@@ -23,12 +23,7 @@ return new class extends Migration
 
             $table->boolean('is_bookmark')->default(false);
             $table->boolean('is_onsite')->default(true);
-
-            $table->string('contact_person');
             $table->string('contact_number');
-
-            $table->string('organizer_name');
-            $table->string('organizer_contact_number');
 
             $table->string('instagram')->nullable();
 

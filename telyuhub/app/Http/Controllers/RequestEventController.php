@@ -34,21 +34,32 @@ class RequestEventController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'event_name'  => 'required|string|max:255',
-            'event_type'  => 'required|string|max:255',
-            'location'    => 'required|string|max:255',
-            'event_time'  => 'required',
-            'description' => 'nullable|string',
+            'event_name'                => 'required|string|max:255',
+            'event_type'                => 'required|string|max:255',
+            'location'                  => 'required|string|max:255',
+            'event_time'                => 'required|date',
+            'organizer_name'            => 'required|string|max:255',
+            'contact_number'            => 'nullable|string|max:20',
+            'organizer_contact_number'  => 'required|string|max:20',
+            'instagram'                 => 'nullable|string|max:255',
+            'description'               => 'nullable|string',
+            'is_onsite'                 => 'required|boolean',
         ]);
 
         RequestEvent::create([
-            'user_id'     => Auth::id(),
-            'event_name'  => $validated['event_name'],
-            'event_type'  => $validated['event_type'],
-            'location'    => $validated['location'],
-            'event_time'  => $validated['event_time'],
-            'description' => $validated['description'] ?? null,
-            'status'      => 'pending',
+            'user_id'                   => Auth::id(),
+            'event_name'                => $validated['event_name'],
+            'event_type'                => $validated['event_type'],
+            'location'                  => $validated['location'],
+            'event_time'                => $validated['event_time'],
+            'organizer_name'            => $validated['organizer_name'],
+            'contact_number'            => $validated['contact_number'] ?? null,
+            'organizer_contact_number'  => $validated['organizer_contact_number'],
+            'instagram'                 => $validated['instagram'] ?? null,
+            'description'               => $validated['description'] ?? null,
+            'status'                    => 'pending',
+            'is_bookmark'               => false,
+            'is_onsite'                 => $validated['is_onsite'],
         ]);
 
         return redirect()->route('users.events.index')
@@ -64,7 +75,7 @@ class RequestEventController extends Controller
             ->orderBy('created_at', 'desc')
             ->get();
 
-        return view('admin.requests.index', compact('requests'));
+        return view('admin.requests', compact('requests'));
     }
 
     /**

@@ -34,6 +34,8 @@
                         <th class="p-3 border-b">Type</th>
                         <th class="p-3 border-b">Location</th>
                         <th class="p-3 border-b">Time</th>
+                        <th class="p-3 border-b">Organizer Name</th>
+                        <th class="p-3 border-b">Organizer Contact</th>
                         <th class="p-3 border-b">Status</th>
                         <th class="p-3 border-b">Requested At</th>
                     </tr>
@@ -46,6 +48,8 @@
                             <td class="p-3">{{ $request->event_type }}</td>
                             <td class="p-3">{{ $request->location }}</td>
                             <td class="p-3">{{ $request->event_time }}</td>
+                            <td class="p-3">{{ $request->organizer_name ?? '-' }}</td>
+                            <td class="p-3">{{ $request->organizer_contact_number ?? '-' }}</td>
 
                             <td class="p-3">
                                 @if ($request->status === 'pending')
@@ -61,7 +65,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="p-6 text-center text-gray-500">
+                            <td colspan="8" class="p-6 text-center text-gray-500">
                                 You have not made any event requests yet.
                             </td>
                         </tr>
