@@ -1,13 +1,7 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Request New Event</title>
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
-</head>
+@extends('layouts.users')
 
-<body class="px-10 py-5">
+@section('users-content')
+<div class="px-10 py-5" x-data="{ isOnsite: {{ old('is_onsite', 1) }} == 1 }">
     <h1 class="text-2xl font-bold mb-6">Request New Event</h1>
 
     {{-- Error messages --}}
@@ -32,74 +26,78 @@
         @csrf
 
         <div>
-            <div>
+            <div class="mb-4">
                 <label class="block font-semibold mb-1">Event Name</label>
                 <input type="text" name="event_name" class="w-full border rounded px-3 py-2"
-                        placeholder="e.g. Seminar Teknologi"
-                        value="{{ old('event_name') }}" required>
+                       placeholder="e.g. Seminar Teknologi"
+                       value="{{ old('event_name') }}" required>
             </div>
 
-            <div>
+            <div class="mb-4">
                 <label class="block font-semibold mb-1">Event Type</label>
                 <input type="text" name="event_type" class="w-full border rounded px-3 py-2"
-                        placeholder="e.g. Workshop / Webinar / Competition"
-                        value="{{ old('event_type') }}" required>
+                       placeholder="e.g. Workshop / Webinar / Competition"
+                       value="{{ old('event_type') }}" required>
             </div>
 
-            <div>
+            {{-- Onsite Checkbox --}}
+            <div class="mb-4">
+                <label class="inline-flex items-center space-x-2">
+                    <input type="checkbox" x-model="isOnsite" name="is_onsite" value="1" class="rounded border-gray-300">
+                    <span class="font-semibold">Event is Onsite</span>
+                </label>
+            </div>
+
+            {{-- Location input appears only if Onsite --}}
+            <div class="mb-4" x-show="isOnsite" x-cloak>
                 <label class="block font-semibold mb-1">Location</label>
                 <input type="text" name="location" class="w-full border rounded px-3 py-2"
-                        placeholder="e.g. Campus Hall / Online"
-                        value="{{ old('location') }}" required>
+                       placeholder="Event location"
+                       value="{{ old('location') }}">
             </div>
-            <div>
+
+            <div class="mb-4">
                 <label class="block font-semibold mb-1">Event Time</label>
                 <input type="datetime-local" name="event_time" class="w-full border rounded px-3 py-2"
-                        value="{{ old('event_time') }}" required>
+                       value="{{ old('event_time') }}" required>
             </div>
         </div>
 
         <div>
-             <div>
+            <div class="mb-4">
                 <label class="block font-semibold mb-1">Organizer Name</label>
                 <input type="text" name="organizer_name" class="w-full border rounded px-3 py-2"
-                        placeholder="e.g. John Doe"
-                        value="{{ old('organizer_name') }}">
+                       placeholder="e.g. John Doe"
+                       value="{{ old('organizer_name') }}">
             </div>
 
-            <div>
+            <div class="mb-4">
                 <label class="block font-semibold mb-1">Organizer Contact Number</label>
                 <input type="text" name="organizer_contact_number" class="w-full border rounded px-3 py-2"
-                        placeholder="e.g. 081234567890"
-                        value="{{ old('organizer_contact_number') }}">
+                       placeholder="e.g. 081234567890"
+                       value="{{ old('organizer_contact_number') }}">
             </div>
 
-            <div>
-                <label class="block font-semibold mb-1">Is the event onsite?</label>
-                <select name="is_onsite" class="w-full border rounded px-3 py-2" required>
-                    <option value="1" {{ old('is_onsite') == 1 ? 'selected' : '' }}>Onsite</option>
-                    <option value="0" {{ old('is_onsite') == 0 ? 'selected' : '' }}>Online</option>
-                </select>
-            </div>
-
-            <div>
+            <div class="mb-4">
                 <label class="block font-semibold mb-1">Description (Optional)</label>
                 <textarea name="description" class="w-full border rounded px-3 py-2"
-                            rows="4" placeholder="Describe the event...">{{ old('description') }}</textarea>
+                          rows="4" placeholder="Describe the event...">{{ old('description') }}</textarea>
             </div>
         </div>
 
-        <div>
+        {{-- Hidden field for is_onsite when unchecked --}}
+        <input type="hidden" name="is_onsite" :value="isOnsite ? 1 : 0">
+
+        <div class="col-span-2 mt-4">
             <button type="submit" class="w-full bg-blue-600 text-white py-2 rounded hover:bg-blue-700 transition">
                 Submit Request
             </button>
 
             <a href="{{ route('users.events.index') }}"
-                class="block text-center mt-3 text-blue-600 hover:underline">
-                ← Back to My Requests
+               class="block text-center mt-3 text-blue-600 hover:underline">
+               ← Back to My Requests
             </a>
         </div>
-
     </form>
-</body>
-</html>
+</div>
+@endsection

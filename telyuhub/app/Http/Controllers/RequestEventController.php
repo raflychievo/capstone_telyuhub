@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\RequestEvent;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 
 class RequestEventController extends Controller
 {
@@ -33,33 +34,42 @@ class RequestEventController extends Controller
      */
     public function store(Request $request)
     {
+        $isOnsite = $request->has('is_onsite') && $request->input('is_onsite') == 1;
+
         $validated = $request->validate([
-            'event_name'                => 'required|string|max:255',
-            'event_type'                => 'required|string|max:255',
-            'location'                  => 'required|string|max:255',
-            'event_time'                => 'required|date',
-            'organizer_name'            => 'required|string|max:255',
-            'contact_number'            => 'nullable|string|max:20',
-            'organizer_contact_number'  => 'required|string|max:20',
-            'instagram'                 => 'nullable|string|max:255',
-            'description'               => 'nullable|string',
-            'is_onsite'                 => 'required|boolean',
+            'event_name'               => 'required|string|max:255',
+            'event_type'               => 'required|string|max:255',
+            'location'                 => $isOnsite ? 'required|string|max:255' : 'nullable|string|max:255',
+            'event_time'               => 'required|date',
+            'organizer_name'           => 'required|string|max:255',
+            'organizer_contact_number' => 'nullable|string|max:20',
+            'contact_person'           => 'nullable|string|max:255',
+            'contact_number'           => 'nullable|string|max:20',
+            'social_media_link'        => 'nullable|url|max:255',
+            'description'              => 'nullable|string',
+            'is_onsite'                => 'required|boolean',
+            'requires_registration'    => 'sometimes|boolean',
+            'registration_link'        => 'nullable|url|max:255',
         ]);
 
         RequestEvent::create([
-            'user_id'                   => Auth::id(),
-            'event_name'                => $validated['event_name'],
-            'event_type'                => $validated['event_type'],
-            'location'                  => $validated['location'],
-            'event_time'                => $validated['event_time'],
-            'organizer_name'            => $validated['organizer_name'],
-            'contact_number'            => $validated['contact_number'] ?? null,
-            'organizer_contact_number'  => $validated['organizer_contact_number'],
-            'instagram'                 => $validated['instagram'] ?? null,
-            'description'               => $validated['description'] ?? null,
-            'status'                    => 'pending',
-            'is_bookmark'               => false,
-            'is_onsite'                 => $validated['is_onsite'],
+            'user_id'                  => Auth::id(),
+            'event_name'               => $validated['event_name'],
+            'event_type'               => $validated['event_type'],
+            'location'                 => $isOnsite ? $validated['location'] : null,
+            'event_time'               => $validated['event_time'],
+            'organizer_name'           => $validated['organizer_name'],
+            'organizer_contact_number' => $validated['organizer_contact_number'] ?? null,
+            'contact_person'           => $validated['contact_person'] ?? null,
+            'contact_number'           => $validated['contact_number'] ?? null,
+            'social_media_link'        => $validated['social_media_link'] ?? null,
+            'description'              => $validated['description'] ?? null,
+            'status'                   => 'pending',
+            'is_onsite'                => $isOnsite,
+            'requires_registration'    => $request->has('requires_registration'),
+            'registration_link'        => $validated['registration_link'] ?? null,
+            'is_posted'                => false,
+            'poster'                   => null,
         ]);
 
         return redirect()->route('users.events.index')
@@ -118,24 +128,72 @@ class RequestEventController extends Controller
     public function publishEvent(Request $request, $id)
     {
         $event = RequestEvent::where('user_id', Auth::id())
-            ->where('status', 'approved')
             ->findOrFail($id);
 
+        if ($event->status !== 'approved') {
+            return redirect()->route('users.events.index')
+                ->with('error', 'You can only publish approved events.');
+        }
+
+        $isOnsite = $request->has('is_onsite') && $request->input('is_onsite') == 1;
+
         $validated = $request->validate([
-            'poster' => 'nullable|image|max:2048',
-            'final_description' => 'required|string',
+            'poster'                => 'required|image|max:2048',
+            'final_description'     => 'required|string',
+            'contact_person'        => 'nullable|string|max:255',
+            'contact_number'        => 'nullable|string|max:20',
+            'social_media_link'     => 'nullable|url|max:255',
+            'requires_registration' => 'sometimes|boolean',
+            'registration_link'     => 'nullable|url|max:255',
         ]);
 
         if ($request->hasFile('poster')) {
-            $fileName = time() . '.' . $request->poster->extension();
-            $request->poster->storeAs('posters', $fileName, 'public'); // uses storage/app/public/posters
+            $file = $request->file('poster');
+            $fileName = time() . '_' . $file->getClientOriginalName();
+            $file->storeAs('posters', $fileName, 'public');
             $event->poster = $fileName;
         }
 
-        $event->description = $validated['final_description'];
+        $event->description              = $validated['final_description'];
+        $event->contact_person           = $validated['contact_person'] ?? null;
+        $event->contact_number           = $validated['contact_number'] ?? null;
+        $event->social_media_link        = $validated['social_media_link'] ?? null;
+        $event->requires_registration    = $request->has('requires_registration');
+        $event->registration_link        = $validated['registration_link'] ?? null;
+        $event->is_posted                = true;
+        $event->is_onsite                = $isOnsite;
+        if (!$isOnsite) $event->location = null;
         $event->save();
 
         return redirect()->route('users.events.index')
             ->with('success', 'Your event has been published on the website!');
+    }
+
+    /**
+     * ADMIN — view all posted events.
+     */
+    public function managePostedEvents()
+    {
+        $events = RequestEvent::with('user')
+            ->orderBy('event_time', 'desc')
+            ->get();
+
+        return view('admin.events', compact('events'));
+    }
+
+    /**
+     * ADMIN — delete any event.
+     */
+    public function deleteEvent($id)
+    {
+        $event = RequestEvent::findOrFail($id);
+
+        if ($event->poster && Storage::disk('public')->exists('posters/' . $event->poster)) {
+            Storage::disk('public')->delete('posters/' . $event->poster);
+        }
+
+        $event->delete();
+
+        return redirect()->back()->with('success', 'Event deleted successfully.');
     }
 }

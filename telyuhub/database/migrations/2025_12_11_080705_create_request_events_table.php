@@ -18,12 +18,20 @@ return new class extends Migration
 
             $table->string('event_name');
             $table->string('event_type');
-            $table->string('location');
+            $table->string('location')->nullable();
+
             $table->time('event_time');
             $table->text('description')->nullable();
 
             $table->string('organizer_name');
-            $table->string('organizer_contact_number');
+            $table->string('organizer_contact_number')->nullable();
+
+            $table->string('contact_person')->nullable();
+            $table->string('contact_number')->nullable();
+
+            $table->boolean('requires_registration')->default(false);
+            $table->string('registration_link')->nullable();
+            $table->string('social_media_link')->nullable();
             $table->boolean('is_onsite')->default(true);
 
             $table->enum('status', ['pending', 'approved', 'rejected'])

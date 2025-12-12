@@ -20,11 +20,15 @@ class RequestEvent extends Model
         'description',
         'organizer_name',
         'organizer_contact_number',
+        'contact_person',
+        'contact_number',
+        'requires_registration',
+        'registration_link',
+        'social_media_link',
         'is_onsite',
-        'is_bookmarked',
         'status',
         'is_posted',
-        'poster'
+        'poster',
     ];
 
     /**
@@ -33,5 +37,14 @@ class RequestEvent extends Model
     public function user()
     {
         return $this->belongsTo(User::class);
+    }
+
+    /**
+     * Users who bookmarked this event.
+     */
+    public function bookmarkedBy()
+    {
+        return $this->belongsToMany(User::class, 'event_user', 'event_id', 'user_id')
+                    ->withTimestamps();
     }
 }

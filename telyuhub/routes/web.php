@@ -52,8 +52,11 @@ Route::middleware('auth')->group(function () {
     Route::post('/events/publish/{id}', [RequestEventController::class, 'publishEvent'])
         ->name('users.events.publish');
 
-    Route::get('/users/event/{id}', [EventController::class, 'show'])
+    Route::get('/users/event/show/{id}', [EventController::class, 'show'])
         ->name('users.events.show');
+
+    Route::post('/events/{id}/bookmark', [EventController::class, 'toggleBookmark'])
+        ->name('events.bookmark');
 
     });
 
@@ -78,4 +81,10 @@ Route::middleware(['auth', 'admin'])->group(function () {
 
     Route::post('/admin/event-requests/{id}/reject', [RequestEventController::class, 'reject'])
         ->name('admin.requests.reject');
+
+    Route::get('/admin/posted-events', [RequestEventController::class, 'managePostedEvents'])
+        ->name('admin.events');
+
+    Route::delete('/admin/posted-events/{id}', [RequestEventController::class, 'deleteEvent'])
+        ->name('admin.events.delete');
 });

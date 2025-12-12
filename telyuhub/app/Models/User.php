@@ -57,4 +57,10 @@ class User extends Authenticatable
     {
         return $this->is_admin === true;
     }
+
+    public function bookmarks()
+    {
+        return $this->belongsToMany(RequestEvent::class, 'event_user', 'user_id', 'event_id')->withTimestamps();
+    }
+
 }
