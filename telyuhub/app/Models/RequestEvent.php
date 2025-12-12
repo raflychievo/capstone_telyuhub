@@ -9,10 +9,8 @@ class RequestEvent extends Model
 {
     use HasFactory;
 
-    // Specify the table explicitly (optional if following Laravel convention)
     protected $table = 'request_events';
 
-    // Mass assignable fields
     protected $fillable = [
         'user_id',
         'event_name',
@@ -23,11 +21,14 @@ class RequestEvent extends Model
         'organizer_name',
         'organizer_contact_number',
         'is_onsite',
+        'is_bookmarked',
         'status',
+        'is_posted',
+        'poster'
     ];
 
     /**
-     * The user who submitted the request.
+     * The user who submitted the event request.
      */
     public function user()
     {

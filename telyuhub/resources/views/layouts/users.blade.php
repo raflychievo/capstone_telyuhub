@@ -11,7 +11,7 @@
 
 <body class="bg-gray-100 min-h-screen flex flex-col relative">
 
-    <nav class="absolute top-5 rounded-4xl bg-white shadow-md py-2 px-6 mx-10 z-10 flex justify-between self-center items-center w-[95%]">
+    <nav class="sticky top-5 rounded-4xl bg-white shadow-md py-2 px-6 mx-10 z-10 flex justify-between self-center items-center w-[95%]">
         <a href="{{ route('users.main') }}"><img src="{{ asset('images/logo.png') }}" class="h-8" alt="Logo"></a>
 
         <div class="relative">

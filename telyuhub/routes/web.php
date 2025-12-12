@@ -5,6 +5,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\RequestEventController;
+use App\Http\Controllers\EventController;
 
 // ==========================
 // PUBLIC
@@ -26,7 +27,8 @@ Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 // USER ROUTES
 // ==========================
 Route::middleware('auth')->group(function () {
-    Route::get('/users/main', fn() => view('users.main'))->name('users.main');
+    Route::get('/users/main', [EventController::class, 'userMain'])
+    ->name('users.main');
 
     // Profile
     Route::get('/users/profile', [ProfileController::class, 'index'])->name('profile.index');
@@ -43,7 +45,17 @@ Route::middleware('auth')->group(function () {
 
     Route::post('/users/events/request/store', [RequestEventController::class, 'store'])
         ->name('users.events.store');
-});
+
+    Route::get('/events/publish/{id}', [RequestEventController::class, 'showPublishForm'])
+        ->name('users.events.publish.form');
+
+    Route::post('/events/publish/{id}', [RequestEventController::class, 'publishEvent'])
+        ->name('users.events.publish');
+
+    Route::get('/users/event/{id}', [EventController::class, 'show'])
+        ->name('users.events.show');
+
+    });
 
 
 // ==========================

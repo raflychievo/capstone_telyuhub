@@ -99,4 +99,43 @@ class RequestEventController extends Controller
 
         return back()->with('error', 'Event request rejected.');
     }
+
+    /**
+     * USER — show publish form for approved requests.
+     */
+    public function showPublishForm($id)
+    {
+        $event = RequestEvent::where('user_id', Auth::id())
+            ->where('status', 'approved')
+            ->findOrFail($id);
+
+        return view('users.events.post', compact('event'));
+    }
+
+    /**
+     * USER — publish event with final poster + description.
+     */
+    public function publishEvent(Request $request, $id)
+    {
+        $event = RequestEvent::where('user_id', Auth::id())
+            ->where('status', 'approved')
+            ->findOrFail($id);
+
+        $validated = $request->validate([
+            'poster' => 'nullable|image|max:2048',
+            'final_description' => 'required|string',
+        ]);
+
+        if ($request->hasFile('poster')) {
+            $fileName = time() . '.' . $request->poster->extension();
+            $request->poster->storeAs('posters', $fileName, 'public'); // uses storage/app/public/posters
+            $event->poster = $fileName;
+        }
+
+        $event->description = $validated['final_description'];
+        $event->save();
+
+        return redirect()->route('users.events.index')
+            ->with('success', 'Your event has been published on the website!');
+    }
 }

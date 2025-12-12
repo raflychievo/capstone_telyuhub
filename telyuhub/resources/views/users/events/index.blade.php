@@ -1,21 +1,14 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My Event Requests</title>
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
-</head>
+@extends('layouts.users')
 
-<body class="bg-gray-100 min-h-screen py-10">
-
-    <div class="max-w-5xl mx-auto bg-white shadow p-8 rounded-lg">
+@section('users-content')
+<div class="bg-gray-100 mb-10 mt-30">
+    <div class="bg-white shadow p-8 mx-10 rounded-lg">
 
         <div class="flex justify-between items-center mb-6">
             <h1 class="text-2xl font-bold">My Event Requests</h1>
 
             <a href="{{ route('users.events.create') }}"
-                class="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition">
+                class="bg-[#B22D30] hover:bg-[#731e20] transition text-white rounded shadow py-2 px-6">
                 + Request New Event
             </a>
         </div>
@@ -37,7 +30,9 @@
                         <th class="p-3 border-b">Organizer Name</th>
                         <th class="p-3 border-b">Organizer Contact</th>
                         <th class="p-3 border-b">Status</th>
+                        <th class="p-3 border-b">Posted?</th>
                         <th class="p-3 border-b">Requested At</th>
+                        <th class="p-3 border-b">Action</th>
                     </tr>
                 </thead>
 
@@ -51,6 +46,7 @@
                             <td class="p-3">{{ $request->organizer_name ?? '-' }}</td>
                             <td class="p-3">{{ $request->organizer_contact_number ?? '-' }}</td>
 
+                            {{-- STATUS --}}
                             <td class="p-3">
                                 @if ($request->status === 'pending')
                                     <span class="px-3 py-1 text-sm bg-yellow-200 text-yellow-800 rounded">Pending</span>
@@ -61,11 +57,42 @@
                                 @endif
                             </td>
 
+                            {{-- POSTED INDICATOR --}}
+                            <td class="p-3">
+                                @if ($request->is_posted)
+                                    <span class="px-3 py-1 bg-green-200 text-green-800 rounded text-sm">
+                                        Posted
+                                    </span>
+                                @else
+                                    <span class="px-3 py-1 bg-red-200 text-red-800 rounded text-sm">
+                                        Not Posted
+                                    </span>
+                                @endif
+                            </td>
+
                             <td class="p-3">{{ $request->created_at->format('d M Y') }}</td>
+
+                            {{-- ACTIONS --}}
+                            <td class="p-3">
+                                {{-- Only allow publish if approved & not yet posted --}}
+                                @if ($request->status === 'approved' && !$request->is_posted)
+                                    <a href="{{ route('users.events.publish.form', $request->id) }}"
+                                        class="px-3 py-1 bg-blue-600 text-white rounded text-sm">
+                                        Publish Event
+                                    </a>
+                                @elseif ($request->is_posted)
+                                    <span class="text-green-700 text-sm font-semibold">
+                                        Already Posted
+                                    </span>
+                                @else
+                                    <span class="text-gray-400 text-sm">No Action</span>
+                                @endif
+                            </td>
+
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="8" class="p-6 text-center text-gray-500">
+                            <td colspan="10" class="p-6 text-center text-gray-500">
                                 You have not made any event requests yet.
                             </td>
                         </tr>
@@ -75,6 +102,6 @@
         </div>
 
     </div>
+</div>
 
-</body>
-</html>
+@endsection

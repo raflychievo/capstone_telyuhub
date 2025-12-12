@@ -7,78 +7,71 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 
-<body class="bg-gray-100 min-h-screen py-10">
+<body class="px-10 py-5">
+    <h1 class="text-2xl font-bold mb-6">Request New Event</h1>
 
-    <div class="max-w-xl mx-auto bg-white p-8 shadow rounded-lg">
+    {{-- Error messages --}}
+    @if ($errors->any())
+        <div class="mb-4 bg-red-100 text-red-700 px-4 py-2 rounded">
+            <ul class="list-disc list-inside">
+                @foreach ($errors->all() as $err)
+                    <li>{{ $err }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
 
-        <h1 class="text-2xl font-bold mb-6">Request New Event</h1>
+    {{-- Success message --}}
+    @if (session('success'))
+        <div class="mb-4 bg-green-100 text-green-700 px-4 py-2 rounded">
+            {{ session('success') }}
+        </div>
+    @endif
 
-        {{-- Error messages --}}
-        @if ($errors->any())
-            <div class="mb-4 bg-red-100 text-red-700 px-4 py-2 rounded">
-                <ul class="list-disc list-inside">
-                    @foreach ($errors->all() as $err)
-                        <li>{{ $err }}</li>
-                    @endforeach
-                </ul>
-            </div>
-        @endif
+    <form action="{{ route('users.events.store') }}" method="POST" class="grid grid-cols-2 gap-x-6">
+        @csrf
 
-        {{-- Success message --}}
-        @if (session('success'))
-            <div class="mb-4 bg-green-100 text-green-700 px-4 py-2 rounded">
-                {{ session('success') }}
-            </div>
-        @endif
-
-        <form action="{{ route('users.events.store') }}" method="POST" class="space-y-5">
-            @csrf
-
-            {{-- Event Name --}}
+        <div>
             <div>
                 <label class="block font-semibold mb-1">Event Name</label>
                 <input type="text" name="event_name" class="w-full border rounded px-3 py-2"
-                       placeholder="e.g. Seminar Teknologi"
-                       value="{{ old('event_name') }}" required>
+                        placeholder="e.g. Seminar Teknologi"
+                        value="{{ old('event_name') }}" required>
             </div>
 
-            {{-- Event Type --}}
             <div>
                 <label class="block font-semibold mb-1">Event Type</label>
                 <input type="text" name="event_type" class="w-full border rounded px-3 py-2"
-                       placeholder="e.g. Workshop / Webinar / Competition"
-                       value="{{ old('event_type') }}" required>
+                        placeholder="e.g. Workshop / Webinar / Competition"
+                        value="{{ old('event_type') }}" required>
             </div>
 
-            {{-- Location --}}
             <div>
                 <label class="block font-semibold mb-1">Location</label>
                 <input type="text" name="location" class="w-full border rounded px-3 py-2"
-                       placeholder="e.g. Campus Hall / Online"
-                       value="{{ old('location') }}" required>
+                        placeholder="e.g. Campus Hall / Online"
+                        value="{{ old('location') }}" required>
             </div>
-
-            {{-- Event Time --}}
             <div>
                 <label class="block font-semibold mb-1">Event Time</label>
                 <input type="datetime-local" name="event_time" class="w-full border rounded px-3 py-2"
-                       value="{{ old('event_time') }}" required>
+                        value="{{ old('event_time') }}" required>
             </div>
+        </div>
 
-            {{-- Organizer Name --}}
-            <div>
+        <div>
+             <div>
                 <label class="block font-semibold mb-1">Organizer Name</label>
                 <input type="text" name="organizer_name" class="w-full border rounded px-3 py-2"
-                       placeholder="e.g. John Doe"
-                       value="{{ old('organizer_name') }}">
+                        placeholder="e.g. John Doe"
+                        value="{{ old('organizer_name') }}">
             </div>
 
-            {{-- Organizer Contact Number --}}
             <div>
                 <label class="block font-semibold mb-1">Organizer Contact Number</label>
                 <input type="text" name="organizer_contact_number" class="w-full border rounded px-3 py-2"
-                       placeholder="e.g. 081234567890"
-                       value="{{ old('organizer_contact_number') }}">
+                        placeholder="e.g. 081234567890"
+                        value="{{ old('organizer_contact_number') }}">
             </div>
 
             <div>
@@ -89,28 +82,24 @@
                 </select>
             </div>
 
-
-            {{-- Description --}}
             <div>
                 <label class="block font-semibold mb-1">Description (Optional)</label>
                 <textarea name="description" class="w-full border rounded px-3 py-2"
-                          rows="4" placeholder="Describe the event...">{{ old('description') }}</textarea>
+                            rows="4" placeholder="Describe the event...">{{ old('description') }}</textarea>
             </div>
+        </div>
 
-            {{-- Submit --}}
-            <button type="submit"
-                    class="w-full bg-blue-600 text-white py-2 rounded hover:bg-blue-700 transition">
+        <div>
+            <button type="submit" class="w-full bg-blue-600 text-white py-2 rounded hover:bg-blue-700 transition">
                 Submit Request
             </button>
 
-            {{-- Back --}}
             <a href="{{ route('users.events.index') }}"
-               class="block text-center mt-3 text-blue-600 hover:underline">
+                class="block text-center mt-3 text-blue-600 hover:underline">
                 ← Back to My Requests
             </a>
-        </form>
+        </div>
 
-    </div>
-
+    </form>
 </body>
 </html>
