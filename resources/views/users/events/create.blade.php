@@ -1,103 +1,203 @@
 @extends('layouts.users')
 
 @section('users-content')
-<div class="px-10 py-5" x-data="{ isOnsite: {{ old('is_onsite', 1) }} == 1 }">
-    <h1 class="text-2xl font-bold mb-6">Request New Event</h1>
+<div
+    class="min-h-screen bg-gray-100 py-12 px-6"
+    x-data="{ isOnsite: {{ old('is_onsite', 1) }} == 1 }"
+>
 
-    {{-- Error messages --}}
-    @if ($errors->any())
-        <div class="mb-4 bg-red-100 text-red-700 px-4 py-2 rounded">
-            <ul class="list-disc list-inside">
-                @foreach ($errors->all() as $err)
-                    <li>{{ $err }}</li>
-                @endforeach
-            </ul>
-        </div>
-    @endif
+    <div class="max-w-5xl mx-auto bg-white rounded-3xl shadow-lg p-10">
 
-    {{-- Success message --}}
-    @if (session('success'))
-        <div class="mb-4 bg-green-100 text-green-700 px-4 py-2 rounded">
-            {{ session('success') }}
-        </div>
-    @endif
+        <!-- TITLE -->
+        <h1 class="text-3xl font-bold text-gray-800 mb-8">
+            Request New Event ✨
+        </h1>
 
-    <form action="{{ route('users.events.store') }}" method="POST" class="grid grid-cols-2 gap-x-6">
-        @csrf
+        {{-- ERROR MESSAGE --}}
+        @if ($errors->any())
+            <div class="mb-6 bg-red-100 text-red-700 px-5 py-4 rounded-2xl">
+                <ul class="list-disc list-inside space-y-1">
+                    @foreach ($errors->all() as $err)
+                        <li>{{ $err }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
 
-        <div>
-            <div class="mb-4">
-                <label class="block font-semibold mb-1">Event Name</label>
-                <input type="text" name="event_name" class="w-full border rounded px-3 py-2"
-                       placeholder="e.g. Seminar Teknologi"
-                       value="{{ old('event_name') }}" required>
+        {{-- SUCCESS MESSAGE --}}
+        @if (session('success'))
+            <div class="mb-6 bg-green-100 text-green-700 px-5 py-4 rounded-2xl">
+                {{ session('success') }}
+            </div>
+        @endif
+
+        <!-- FORM -->
+        <form
+            action="{{ route('users.events.store') }}"
+            method="POST"
+            class="grid grid-cols-1 md:grid-cols-2 gap-8"
+        >
+            @csrf
+
+            <!-- LEFT COLUMN -->
+            <div class="space-y-6">
+
+                <!-- EVENT NAME -->
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1">
+                        Event Name
+                    </label>
+                    <input
+                        type="text"
+                        name="event_name"
+                        value="{{ old('event_name') }}"
+                        placeholder="e.g. Seminar Teknologi"
+                        required
+                        class="w-full rounded-xl border-gray-300 px-4 py-2.5
+                        focus:ring-2 focus:ring-pink-200 focus:border-pink-300
+                        transition"
+                    >
+                </div>
+
+                <!-- EVENT TYPE -->
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1">
+                        Event Type
+                    </label>
+                    <input
+                        type="text"
+                        name="event_type"
+                        value="{{ old('event_type') }}"
+                        placeholder="Workshop / Webinar / Competition"
+                        required
+                        class="w-full rounded-xl border-gray-300 px-4 py-2.5
+                        focus:ring-2 focus:ring-pink-200 focus:border-pink-300
+                        transition"
+                    >
+                </div>
+
+                <!-- ONSITE TOGGLE -->
+                <div class="flex items-center gap-3">
+                    <input
+                        type="checkbox"
+                        x-model="isOnsite"
+                        value="1"
+                        class="w-5 h-5 rounded border-gray-300 text-pink-500 focus:ring-pink-300"
+                    >
+                    <span class="font-semibold text-gray-700">
+                        This is an onsite event 🏢
+                    </span>
+                </div>
+
+                <!-- LOCATION -->
+                <div x-show="isOnsite" x-cloak>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1">
+                        Location
+                    </label>
+                    <input
+                        type="text"
+                        name="location"
+                        value="{{ old('location') }}"
+                        placeholder="Event location"
+                        class="w-full rounded-xl border-gray-300 px-4 py-2.5
+                        focus:ring-2 focus:ring-pink-200 focus:border-pink-300
+                        transition"
+                    >
+                </div>
+
+                <!-- EVENT TIME -->
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1">
+                        Event Time
+                    </label>
+                    <input
+                        type="datetime-local"
+                        name="event_time"
+                        value="{{ old('event_time') }}"
+                        required
+                        class="w-full rounded-xl border-gray-300 px-4 py-2.5
+                        focus:ring-2 focus:ring-pink-200 focus:border-pink-300
+                        transition"
+                    >
+                </div>
             </div>
 
-            <div class="mb-4">
-                <label class="block font-semibold mb-1">Event Type</label>
-                <input type="text" name="event_type" class="w-full border rounded px-3 py-2"
-                       placeholder="e.g. Workshop / Webinar / Competition"
-                       value="{{ old('event_type') }}" required>
+            <!-- RIGHT COLUMN -->
+            <div class="space-y-6">
+
+                <!-- ORGANIZER NAME -->
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1">
+                        Organizer Name
+                    </label>
+                    <input
+                        type="text"
+                        name="organizer_name"
+                        value="{{ old('organizer_name') }}"
+                        placeholder="e.g. John Doe"
+                        class="w-full rounded-xl border-gray-300 px-4 py-2.5
+                        focus:ring-2 focus:ring-pink-200 focus:border-pink-300
+                        transition"
+                    >
+                </div>
+
+                <!-- ORGANIZER CONTACT -->
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1">
+                        Organizer Contact
+                    </label>
+                    <input
+                        type="text"
+                        name="organizer_contact_number"
+                        value="{{ old('organizer_contact_number') }}"
+                        placeholder="e.g. 081234567890"
+                        class="w-full rounded-xl border-gray-300 px-4 py-2.5
+                        focus:ring-2 focus:ring-pink-200 focus:border-pink-300
+                        transition"
+                    >
+                </div>
+
+                <!-- DESCRIPTION -->
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1">
+                        Description (optional)
+                    </label>
+                    <textarea
+                        name="description"
+                        rows="5"
+                        placeholder="Tell us what this event is about..."
+                        class="w-full rounded-xl border-gray-300 px-4 py-2.5
+                        focus:ring-2 focus:ring-pink-200 focus:border-pink-300
+                        transition"
+                    >{{ old('description') }}</textarea>
+                </div>
             </div>
 
-            {{-- Onsite Checkbox --}}
-            <div class="mb-4">
-                <label class="inline-flex items-center space-x-2">
-                    <input type="checkbox" x-model="isOnsite" name="is_onsite" value="1" class="rounded border-gray-300">
-                    <span class="font-semibold">Event is Onsite</span>
-                </label>
+            <!-- HIDDEN ONSITE FIELD -->
+            <input type="hidden" name="is_onsite" :value="isOnsite ? 1 : 0">
+
+            <!-- ACTIONS -->
+            <div class="md:col-span-2 mt-6 space-y-4">
+
+                <button
+                    type="submit"
+                    class="w-full py-3 rounded-full
+                    bg-[#B22D30] text-white font-semibold
+                    hover:bg-[#731e20]
+                    transition transform hover:-translate-y-0.5 shadow"
+                >
+                    Submit Request 🚀
+                </button>
+
+                <a
+                    href="{{ route('users.events.index') }}"
+                    class="block text-center text-sm text-gray-500 hover:text-pink-500 transition"
+                >
+                    ← Back to My Requests
+                </a>
             </div>
 
-            {{-- Location input appears only if Onsite --}}
-            <div class="mb-4" x-show="isOnsite" x-cloak>
-                <label class="block font-semibold mb-1">Location</label>
-                <input type="text" name="location" class="w-full border rounded px-3 py-2"
-                       placeholder="Event location"
-                       value="{{ old('location') }}">
-            </div>
-
-            <div class="mb-4">
-                <label class="block font-semibold mb-1">Event Time</label>
-                <input type="datetime-local" name="event_time" class="w-full border rounded px-3 py-2"
-                       value="{{ old('event_time') }}" required>
-            </div>
-        </div>
-
-        <div>
-            <div class="mb-4">
-                <label class="block font-semibold mb-1">Organizer Name</label>
-                <input type="text" name="organizer_name" class="w-full border rounded px-3 py-2"
-                       placeholder="e.g. John Doe"
-                       value="{{ old('organizer_name') }}">
-            </div>
-
-            <div class="mb-4">
-                <label class="block font-semibold mb-1">Organizer Contact Number</label>
-                <input type="text" name="organizer_contact_number" class="w-full border rounded px-3 py-2"
-                       placeholder="e.g. 081234567890"
-                       value="{{ old('organizer_contact_number') }}">
-            </div>
-
-            <div class="mb-4">
-                <label class="block font-semibold mb-1">Description (Optional)</label>
-                <textarea name="description" class="w-full border rounded px-3 py-2"
-                          rows="4" placeholder="Describe the event...">{{ old('description') }}</textarea>
-            </div>
-        </div>
-
-        {{-- Hidden field for is_onsite when unchecked --}}
-        <input type="hidden" name="is_onsite" :value="isOnsite ? 1 : 0">
-
-        <div class="col-span-2 mt-4">
-            <button type="submit" class="w-full bg-blue-600 text-white py-2 rounded hover:bg-blue-700 transition">
-                Submit Request
-            </button>
-
-            <a href="{{ route('users.events.index') }}"
-               class="block text-center mt-3 text-blue-600 hover:underline">
-               ← Back to My Requests
-            </a>
-        </div>
-    </form>
+        </form>
+    </div>
 </div>
 @endsection
