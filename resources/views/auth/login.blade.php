@@ -4,8 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <link rel="icon" type="image/png" href="{{ asset('images/logo_alt.png') }}">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
-    <title>Login</title>
+    <title>TelyuHub - Login</title>
 </head>
 
 <body class="flex items-center justify-center min-h-screen bg-cover bg-center bg-no-repeat backdrop-blur"
@@ -64,7 +65,7 @@
             </div>
 
             <div class="flex justify-between items-end mt-6">
-                <a class="text-sm text-[#488DFF] hover:text-[#2f5da8] transition" href="#">
+                <a class="text-sm text-[#488DFF] hover:text-[#2f5da8] transition" href="{{ route('auth.forgot-password') }}">
                     Forgot Password
                 </a>
 

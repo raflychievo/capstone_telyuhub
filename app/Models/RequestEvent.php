@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Carbon\Carbon;
@@ -13,42 +12,70 @@ class RequestEvent extends Model
 
     protected $table = 'request_events';
 
+    /**
+     * Mass assignable fields
+     */
     protected $fillable = [
         'user_id',
         'event_name',
         'event_type',
-        'location',
-
+        'event_category',
         'event_date',
         'event_time',
-
-        'description',
+        'is_onsite',
+        'location',
         'organizer_name',
         'organizer_contact_number',
-        'contact_person',
-        'contact_number',
-        'requires_registration',
-        'registration_link',
-        'social_media_link',
-        'is_onsite',
+        'description',
+        'supporting_doc_1',
+        'supporting_doc_2',
         'status',
+        'rejection_reason',
         'is_posted',
         'poster',
+        'edit_request_pending',
+        'edit_rejection_reason',
+        'pending_event_name',
+        'pending_event_type',
+        'pending_event_category',
+        'pending_event_date',
+        'pending_event_time',
+        'pending_is_onsite',
+        'pending_location',
+        'pending_organizer_name',
+        'pending_organizer_contact_number',
+        'pending_description',
+        'pending_supporting_doc_1',
+        'pending_supporting_doc_2',
+        'pending_poster',
     ];
 
     /**
-     * Cast attributes
+     * Attribute casting
      */
     protected $casts = [
         'event_date' => 'date',
         'event_time' => 'datetime:H:i',
-        'requires_registration' => 'boolean',
         'is_onsite' => 'boolean',
         'is_posted' => 'boolean',
+        'edit_request_pending' => 'boolean',
+        'pending_is_onsite' => 'boolean',
+        'pending_event_date' => 'date',
+        'pending_event_time' => 'datetime:H:i',
     ];
 
     /**
-     * 🔥 Combined Date + Time (SAFE & REUSABLE)
+     * Scope: publicly visible events
+     */
+    public function scopePublic($query)
+    {
+        return $query
+            ->where('status', 'approved')
+            ->where('is_posted', true);
+    }
+
+    /**
+     * Combined Date + Time accessor
      */
     public function getEventDateTimeAttribute(): ?Carbon
     {
@@ -63,7 +90,7 @@ class RequestEvent extends Model
     }
 
     /**
-     * 🔥 Convenience helpers (OPTIONAL but useful)
+     * Status helpers
      */
     public function getIsUpcomingAttribute(): bool
     {
@@ -80,16 +107,13 @@ class RequestEvent extends Model
     }
 
     /**
-     * The user who submitted the event request.
+     * Relationships
      */
     public function user()
     {
         return $this->belongsTo(User::class);
     }
 
-    /**
-     * Users who bookmarked this event.
-     */
     public function bookmarkedBy()
     {
         return $this->belongsToMany(
@@ -98,5 +122,19 @@ class RequestEvent extends Model
             'event_id',
             'user_id'
         )->withTimestamps();
+    }
+
+    /**
+     * Helpers
+     */
+    public function getIsRejectedAttribute(): bool
+    {
+        return $this->status === 'rejected';
+    }
+
+    public function getIsEditRejectedAttribute(): bool
+    {
+        return !$this->edit_request_pending
+            && !is_null($this->edit_rejection_reason);
     }
 }

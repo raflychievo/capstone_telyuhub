@@ -3,16 +3,14 @@
 namespace App\Http\Controllers;
 
 use App\Models\RequestEvent;
+use App\Models\UserActionLog;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
-use Carbon\Carbon;
 
 class RequestEventController extends Controller
 {
-    /**
-     * USER — view their own event requests.
-     */
+    /* ================= USER — LIST OWN REQUESTS ================= */
     public function index()
     {
         $requests = RequestEvent::where('user_id', Auth::id())
@@ -23,61 +21,62 @@ class RequestEventController extends Controller
         return view('users.events.index', compact('requests'));
     }
 
-    /**
-     * USER — show request creation form.
-     */
+    /* ================= USER — CREATE FORM ================= */
     public function create()
     {
         return view('users.events.create');
     }
 
-    /**
-     * USER — store event request.
-     */
+    /* ================= USER — STORE REQUEST ================= */
     public function store(Request $request)
     {
         $isOnsite = $request->boolean('is_onsite');
 
         $validated = $request->validate([
-            'event_name'               => 'required|string|max:255',
-            'event_type'               => 'required|string|max:255',
-            'location'                 => $isOnsite ? 'required|string|max:255' : 'nullable|string|max:255',
-
-            // ✅ NEW
-            'event_date'               => 'required|date',
-            'event_time'               => 'required|date_format:H:i',
-
-            'organizer_name'           => 'required|string|max:255',
+            'event_name'       => 'required|string|max:255',
+            'event_type'       => 'required|string|max:255',
+            'event_category'   => 'required|in:campus,student_organization,ukm',
+            'event_date'       => 'required|date',
+            'event_time'       => 'required|date_format:H:i',
+            'location'         => $isOnsite ? 'required|string|max:255' : 'nullable|string|max:255',
+            'organizer_name'   => 'required|string|max:255',
             'organizer_contact_number' => 'nullable|string|max:20',
-            'contact_person'           => 'nullable|string|max:255',
-            'contact_number'           => 'nullable|string|max:20',
-            'social_media_link'        => 'nullable|url|max:255',
-            'description'              => 'nullable|string',
-
-            'is_onsite'                => 'required|boolean',
-            'requires_registration'    => 'sometimes|boolean',
-            'registration_link'        => 'nullable|url|max:255',
+            'description'      => 'required|string',
+            'supporting_docs'  => 'required|array|max:2',
+            'supporting_docs.*'=> 'file|mimes:pdf,jpg,jpeg,png|max:2048',
+            'is_onsite'        => 'required|boolean',
         ]);
 
-        RequestEvent::create([
+        $doc1 = $doc2 = null;
+
+        if ($request->hasFile('supporting_docs')) {
+            $files = $request->file('supporting_docs');
+            $doc1 = isset($files[0]) ? $files[0]->store('supporting_docs', 'public') : null;
+            $doc2 = isset($files[1]) ? $files[1]->store('supporting_docs', 'public') : null;
+        }
+
+        $event = RequestEvent::create([
             'user_id'                  => Auth::id(),
             'event_name'               => $validated['event_name'],
             'event_type'               => $validated['event_type'],
-            'location'                 => $isOnsite ? $validated['location'] : null,
+            'event_category'           => $validated['event_category'],
             'event_date'               => $validated['event_date'],
             'event_time'               => $validated['event_time'],
+            'location'                 => $isOnsite ? $validated['location'] : null,
+            'is_onsite'                => $isOnsite,
             'organizer_name'           => $validated['organizer_name'],
             'organizer_contact_number' => $validated['organizer_contact_number'] ?? null,
-            'contact_person'           => $validated['contact_person'] ?? null,
-            'contact_number'           => $validated['contact_number'] ?? null,
-            'social_media_link'        => $validated['social_media_link'] ?? null,
-            'description'              => $validated['description'] ?? null,
+            'description'              => $validated['description'],
+            'supporting_doc_1'         => $doc1,
+            'supporting_doc_2'         => $doc2,
             'status'                   => 'pending',
-            'is_onsite'                => $isOnsite,
-            'requires_registration'    => $request->has('requires_registration'),
-            'registration_link'        => $validated['registration_link'] ?? null,
             'is_posted'                => false,
-            'poster'                   => null,
+        ]);
+
+        UserActionLog::create([
+            'user_id'  => Auth::id(),
+            'action'   => 'submit_event_request',
+            'event_id' => $event->id,
         ]);
 
         return redirect()
@@ -85,9 +84,7 @@ class RequestEventController extends Controller
             ->with('success', 'Event request submitted successfully.');
     }
 
-    /**
-     * ADMIN — view all event requests.
-     */
+    /* ================= ADMIN — VIEW REQUESTS ================= */
     public function indexAdmin()
     {
         $requests = RequestEvent::with('user')
@@ -98,118 +95,143 @@ class RequestEventController extends Controller
         return view('admin.requests', compact('requests'));
     }
 
-    /**
-     * ADMIN — approve request.
-     */
+    /* ================= ADMIN — APPROVE EVENT ================= */
     public function approve($id)
     {
-        $requestEvent = RequestEvent::findOrFail($id);
-        $requestEvent->update(['status' => 'approved']);
+        $event = RequestEvent::findOrFail($id);
+
+        $event->update([
+            'status' => 'approved',
+            'rejection_reason' => null,
+        ]);
+
+        UserActionLog::create([
+            'user_id'  => Auth::id(),
+            'action'   => 'approve_event_request',
+            'event_id' => $event->id,
+        ]);
 
         return back()->with('success', 'Event request approved.');
     }
 
-    /**
-     * ADMIN — reject request.
-     */
-    public function reject($id)
+    /* ================= ADMIN — REJECT EVENT ================= */
+    public function reject(Request $request, $id)
     {
-        $requestEvent = RequestEvent::findOrFail($id);
-        $requestEvent->update(['status' => 'rejected']);
+        $request->validate([
+            'rejection_reason' => 'required|string|max:500',
+        ]);
 
-        return back()->with('error', 'Event request rejected.');
+        $event = RequestEvent::findOrFail($id);
+
+        $event->update([
+            'status' => 'rejected',
+            'rejection_reason' => $request->rejection_reason,
+        ]);
+
+        UserActionLog::create([
+            'user_id'  => Auth::id(),
+            'action'   => 'reject_event_request',
+            'event_id' => $event->id,
+        ]);
+
+        return back()->with('success', 'Event request rejected.');
     }
 
-    /**
-     * USER — show publish form for approved requests.
-     */
+    /* ================= USER — PUBLISH EVENT ================= */
     public function showPublishForm($id)
     {
-        $event = RequestEvent::where('user_id', Auth::id())
-            ->where('status', 'approved')
-            ->findOrFail($id);
+        $event = RequestEvent::where('user_id', Auth::id())->findOrFail($id);
+
+        // Only approved events can be published
+        if ($event->status !== 'approved') {
+            return redirect()
+                ->route('users.events.index')
+                ->with('error', 'Only approved events can be published.');
+        }
 
         return view('users.events.post', compact('event'));
     }
 
-    /**
-     * USER — publish event.
-     */
     public function publishEvent(Request $request, $id)
     {
         $event = RequestEvent::where('user_id', Auth::id())->findOrFail($id);
 
         if ($event->status !== 'approved') {
-            return redirect()
-                ->route('users.events.index')
-                ->with('error', 'You can only publish approved events.');
+            return redirect()->route('users.events.index')
+                ->with('error', 'Only approved events can be published.');
         }
 
-        $isOnsite = $request->boolean('is_onsite');
-
         $validated = $request->validate([
-            'poster'                => 'required|image|max:2048',
-            'final_description'     => 'required|string',
-            'contact_person'        => 'nullable|string|max:255',
-            'contact_number'        => 'nullable|string|max:20',
-            'social_media_link'     => 'nullable|url|max:255',
-            'requires_registration' => 'sometimes|boolean',
-            'registration_link'     => 'nullable|url|max:255',
+            'poster' => 'required|image|max:2048',
+            'final_description' => 'required|string',
+            'contact_person' => 'nullable|string|max:255',
+            'contact_number' => 'nullable|string|max:20',
+            'requires_registration' => 'nullable|boolean',
+            'registration_link' => 'nullable|url|max:255',
+            'social_media_link' => 'nullable|url|max:255',
         ]);
 
         if ($request->hasFile('poster')) {
-            $file = $request->file('poster');
-            $fileName = time() . '_' . $file->getClientOriginalName();
-            $file->storeAs('posters', $fileName, 'public');
-            $event->poster = $fileName;
+            if ($event->poster) {
+                Storage::disk('public')->delete('posters/' . $event->poster);
+            }
+
+            $filename = time().'_'.uniqid().'.'.$request->poster->extension();
+            $request->poster->storeAs('posters', $filename, 'public');
+            $event->poster = $filename;
         }
 
-        $event->description           = $validated['final_description'];
-        $event->contact_person        = $validated['contact_person'] ?? null;
-        $event->contact_number        = $validated['contact_number'] ?? null;
-        $event->social_media_link     = $validated['social_media_link'] ?? null;
-        $event->requires_registration = $request->has('requires_registration');
-        $event->registration_link     = $validated['registration_link'] ?? null;
-        $event->is_posted             = true;
-        $event->is_onsite             = $isOnsite;
+        $event->update([
+            'description' => $validated['final_description'],
+            'contact_person' => $validated['contact_person'],
+            'contact_number' => $validated['contact_number'],
+            'requires_registration' => $validated['requires_registration'] ?? false,
+            'registration_link' => $validated['registration_link'],
+            'social_media_link' => $validated['social_media_link'],
+            'is_posted' => true,
+        ]);
 
-        if (!$isOnsite) {
-            $event->location = null;
-        }
+        UserActionLog::create([
+            'user_id'  => Auth::id(),
+            'action'   => 'publish_event',
+            'event_id' => $event->id,
+        ]);
 
-        $event->save();
-
-        return redirect()
-            ->route('users.events.index')
-            ->with('success', 'Your event has been published on the website!');
+        return redirect()->route('users.events.index')
+            ->with('success', 'Your event has been published.');
     }
 
-    /**
-     * ADMIN — view all posted events.
-     */
+    /* ================= ADMIN — DELETE EVENT ================= */
+    public function deleteEvent($id)
+    {
+        $event = RequestEvent::findOrFail($id);
+
+        foreach (['poster', 'supporting_doc_1', 'supporting_doc_2'] as $file) {
+            if ($event->$file) {
+                Storage::disk('public')->delete($event->$file);
+            }
+        }
+
+        UserActionLog::create([
+            'user_id'  => Auth::id(),
+            'action'   => 'delete_event',
+            'event_id' => $event->id,
+        ]);
+
+        $event->delete();
+
+        return back()->with('success', 'Event deleted successfully.');
+    }
+
+    /* ================= ADMIN — MANAGE POSTED EVENTS ================= */
     public function managePostedEvents()
     {
         $events = RequestEvent::with('user')
+            ->where('is_posted', true)
             ->orderBy('event_date', 'desc')
             ->orderBy('event_time', 'desc')
             ->get();
 
         return view('admin.events', compact('events'));
-    }
-
-    /**
-     * ADMIN — delete any event.
-     */
-    public function deleteEvent($id)
-    {
-        $event = RequestEvent::findOrFail($id);
-
-        if ($event->poster && Storage::disk('public')->exists('posters/' . $event->poster)) {
-            Storage::disk('public')->delete('posters/' . $event->poster);
-        }
-
-        $event->delete();
-
-        return back()->with('success', 'Event deleted successfully.');
     }
 }

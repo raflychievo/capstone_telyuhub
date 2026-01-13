@@ -2,84 +2,50 @@
 
 @section('users-content')
 <div class="space-y-20">
-    @php
-        $upcomingEvents = $bookmarkedEvents->filter(fn ($event) =>
-            \Carbon\Carbon::parse($event->event_date)->isToday() ||
-            \Carbon\Carbon::parse($event->event_date)->isFuture()
-        );
-
-        $pastEvents = $bookmarkedEvents->filter(fn ($event) =>
-            \Carbon\Carbon::parse($event->event_date)->isPast() &&
-            !\Carbon\Carbon::parse($event->event_date)->isToday()
-        );
-    @endphp
 
     {{-- ================= UPCOMING BOOKMARKS ================= --}}
-    <section
-        x-data="{ filter: 'all' }"
-        class="max-w-6xl mx-auto py-10"
-    >
+    <section class="max-w-6xl mx-auto py-10">
         <div class="flex flex-wrap items-center justify-between mb-6 gap-4">
-            <h2 class="text-3xl font-bold">Upcoming Bookmarked Events</h2>
+            <h2 class="text-2xl font-bold">Upcoming Bookmarked Events</h2>
 
-            <div class="flex gap-2">
-                <button
-                    @click="filter = 'all'"
-                    :class="filter === 'all'
-                        ? 'bg-red-600 text-white'
-                        : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                    "
-                    class="px-3 py-1.5 rounded-lg text-sm font-semibold transition-all duration-200"
-                >
-                    All
-                </button>
-
-                <button
-                    @click="filter = '7'"
-                    :class="filter === '7'
-                        ? 'bg-red-600 text-white'
-                        : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                    "
-                    class="px-3 py-1.5 rounded-lg text-sm font-semibold transition-all duration-200"
-                >
-                    7 Days
-                </button>
-
-                <button
-                    @click="filter = '30'"
-                    :class="filter === '30'
-                        ? 'bg-red-600 text-white'
-                        : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                    "
-                    class="px-3 py-1.5 rounded-lg text-sm font-semibold transition-all duration-200"
-                >
-                    30 Days
-                </button>
-            </div>
+            {{-- FILTER --}}
+            <form
+                method="GET"
+                action="{{ url()->current() }}#upcoming-events"
+                class="flex flex-wrap gap-2"
+            >
+                @foreach (['all' => 'All', '7' => '7 Days', '30' => '30 Days'] as $key => $label)
+                    <button
+                        type="submit"
+                        name="filter"
+                        value="{{ $key }}"
+                        class="px-4 py-2 text-sm font-semibold transition
+                            {{ $filter === (string) $key
+                                ? 'text-red-600 font-bold'
+                                : 'text-gray-600 hover:underline' }}"
+                    >
+                        {{ $label }}
+                    </button>
+                @endforeach
+            </form>
         </div>
 
         @if ($upcomingEvents->count())
-            <div class="grid grid-cols-2 md:grid-cols-3 gap-6">
-                @foreach ($upcomingEvents as $event)
-                    @php
-                        $daysUntil = now()->diffInDays(
-                            \Carbon\Carbon::parse($event->event_date),
-                            false
-                        );
-                    @endphp
-
-                    <div
-                        x-show="
-                            filter === 'all' ||
-                            (filter === '7' && {{ $daysUntil }} <= 7) ||
-                            (filter === '30' && {{ $daysUntil }} <= 30)
-                        "
-                        x-transition
-                    >
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 upcoming-events">
+                @foreach ($upcomingEvents as $index => $event)
+                    <div class="event-item rounded-2xl relative group overflow-hidden hover:bg-white hover:shadow-lg transition-all {{ $index >= 3 ? 'hidden' : '' }}">
                         @include('users.bookmarks._event-card', ['event' => $event])
                     </div>
                 @endforeach
             </div>
+
+            @if ($upcomingEvents->count() > 3)
+                <div class="text-center mt-6">
+                    <button type="button" class="see-more-btn text-sm text-gray-700 font-medium" data-section="upcoming-events">
+                        See More
+                    </button>
+                </div>
+            @endif
         @else
             <p class="text-gray-600">No upcoming bookmarked events.</p>
         @endif
@@ -87,19 +53,28 @@
 
     {{-- ================= PAST BOOKMARKS ================= --}}
     <section class="max-w-6xl mx-auto pb-16">
-        <h2 class="text-3xl font-bold mb-6">Past Bookmarked Events</h2>
+        <h2 class="text-2xl font-bold mb-6">Past Bookmarked Events</h2>
 
         @if ($pastEvents->count())
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                @foreach ($pastEvents as $event)
-                    <div class="opacity-70 grayscale">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 past-events">
+                @foreach ($pastEvents as $index => $event)
+                    <div class="event-item opacity-70 grayscale {{ $index >= 3 ? 'hidden' : '' }}">
                         @include('users.bookmarks._event-card', ['event' => $event])
                     </div>
                 @endforeach
             </div>
+
+            @if ($pastEvents->count() > 3)
+                <div class="text-center mt-6">
+                    <button type="button" class="see-more-btn text-sm text-gray-700 font-medium" data-section="past-events">
+                        See More
+                    </button>
+                </div>
+            @endif
         @else
             <p class="text-gray-600">No past bookmarked events.</p>
         @endif
     </section>
+
 </div>
 @endsection

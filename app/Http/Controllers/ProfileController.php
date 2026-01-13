@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 
 class ProfileController extends Controller
 {
@@ -13,8 +14,10 @@ class ProfileController extends Controller
      */
     public function index()
     {
+        $user = Auth::user();
+
         return view('users.profile', [
-            'user' => Auth::user(),
+            'user' => $user,
         ]);
     }
 
@@ -26,29 +29,51 @@ class ProfileController extends Controller
         $user = Auth::user();
 
         $request->validate([
-            'name'              => 'nullable|string|max:255',
-            'profile_picture'   => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
-            'current_password'  => 'nullable|required_with:new_password',
-            'new_password'      => 'nullable|min:6|confirmed',
+            'name'                     => 'nullable|string|max:255',
+            'profile_picture'          => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
+            'remove_profile_picture'   => 'nullable|boolean',
+            'current_password'         => 'nullable|required_with:new_password',
+            'new_password'             => 'nullable|min:6|confirmed',
         ]);
 
+        /* ===============================
+           Update name
+        =============================== */
         if ($request->filled('name')) {
             $user->name = $request->name;
         }
 
+        /* ===============================
+           Remove profile picture
+        =============================== */
+        if ($request->boolean('remove_profile_picture')) {
+            if ($user->profile_picture && Storage::disk('public')->exists($user->profile_picture)) {
+                Storage::disk('public')->delete($user->profile_picture);
+            }
+            $user->profile_picture = null;
+        }
+
+        /* ===============================
+           Upload new profile picture
+           (overrides remove)
+        =============================== */
         if ($request->hasFile('profile_picture')) {
 
-            // remove old file (optional)
-            if ($user->profile_picture && \Storage::disk('public')->exists($user->profile_picture)) {
-                \Storage::disk('public')->delete($user->profile_picture);
+            if ($user->profile_picture && Storage::disk('public')->exists($user->profile_picture)) {
+                Storage::disk('public')->delete($user->profile_picture);
             }
 
-            // upload new one
-            $path = $request->file('profile_picture')->store('profile_pictures', 'public');
+            $path = $request->file('profile_picture')
+                ->store('profile_pictures', 'public');
+
             $user->profile_picture = $path;
         }
 
+        /* ===============================
+           Update password
+        =============================== */
         if ($request->filled('new_password')) {
+
             if (!Hash::check($request->current_password, $user->password)) {
                 return back()->withErrors([
                     'current_password' => 'Current password is incorrect.',
@@ -60,7 +85,8 @@ class ProfileController extends Controller
 
         $user->save();
 
-        return redirect()->route('users.main')->with('success', 'Profile updated successfully!');
+        return redirect()
+            ->route('users.main')
+            ->with('success', 'Profile updated successfully!');
     }
-
 }

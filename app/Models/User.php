@@ -20,6 +20,7 @@ class User extends Authenticatable
         'password',
         'profile_picture',
         'is_admin',
+        'phone_number',
     ];
 
     /**
@@ -62,5 +63,4 @@ class User extends Authenticatable
     {
         return $this->belongsToMany(RequestEvent::class, 'event_user', 'user_id', 'event_id')->withTimestamps();
     }
-
 }

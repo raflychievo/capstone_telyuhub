@@ -6,11 +6,14 @@
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <script src="//unpkg.com/alpinejs" defer></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.js"></script>
     <title>@yield('title', 'TelyuHub')</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/logo_alt.png') }}">
     <link
         rel="stylesheet"
         href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
     />
+    <link  href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.css" rel="stylesheet"/>
 </head>
 
 <body class="bg-gray-100 min-h-screen flex flex-col relative">
@@ -21,7 +24,7 @@
         <form action="{{ route('users.events.catalog') }}" method="GET" class="relative">
             <i class="absolute left-4 top-1/2 -translate-y-1/2 fas fa-search"></i>
             <input
-                class="bg-[#a3a3a3] rounded-2xl shadow w-70 pl-10 pr-2 py-2"
+                class="bg-gray-200 rounded-2xl shadow w-70 pl-10 pr-2 py-2"
                 type="search"
                 name="q"
                 id="search"
@@ -45,8 +48,15 @@
                 @endphp
 
                 <div class="flex items-center gap-3 cursor-pointer" @click="open = !open">
+                    @php
+                        $nameParts = explode(' ', trim(Auth::user()->name));
+
+                        $firstThree = array_slice($nameParts, 0, 3);
+                        $initial = isset($nameParts[3]) ? strtoupper(substr($nameParts[3], 0, 1)) : null;
+                    @endphp
+
                     <span class="text-gray-700 font-medium">
-                        {{ Auth::user()->name }}
+                        {{ implode(' ', $firstThree) }}{{ $initial ? ' ' . $initial : '' }}
                     </span>
 
                     <img
@@ -67,11 +77,6 @@
                         Account Management
                     </a>
 
-                    <a href=""
-                    class="block px-4 py-2 hover:bg-gray-100">
-                        Settings
-                    </a>
-
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf
                         <button
@@ -85,7 +90,7 @@
 
     </nav>
 
-    <main class="grow mb-25">
+    <main class="grow mb-35">
         @yield('users-content')
     </main>
     <footer class="bg-gray-900 text-white px-20 py-10 h-50">

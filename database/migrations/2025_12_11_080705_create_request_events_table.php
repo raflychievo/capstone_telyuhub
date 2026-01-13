@@ -18,8 +18,15 @@ return new class extends Migration
 
             $table->string('event_name');
             $table->string('event_type');
-            $table->string('location')->nullable();
 
+            // Event category
+            $table->enum('event_category', [
+                'campus',
+                'student_organization',
+                'ukm'
+            ]);
+
+            $table->string('location')->nullable();
             $table->time('event_time');
             $table->text('description')->nullable();
 
@@ -34,8 +41,14 @@ return new class extends Migration
             $table->string('social_media_link')->nullable();
             $table->boolean('is_onsite')->default(true);
 
+            // Supporting documents
+            $table->string('supporting_doc_1')->nullable();
+            $table->string('supporting_doc_2')->nullable();
+
             $table->enum('status', ['pending', 'approved', 'rejected'])
                   ->default('pending');
+
+            $table->string('rejection_reason')->nullable();
 
             $table->timestamps();
         });
